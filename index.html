@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardroom Bookings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F5F7; --card: #FFFFFF; --ink: #16191D; --muted: #636B75; --line: #E3E6EA;
+  --red: #D6102D; --red-bg: #FDECEE; --green: #13824A; --green-bg: #E7F5EE; --amber: #A85A00; --amber-bg: #FFF4E0;
+  --char: #1E2227; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418; --card: #1A1E23; --ink: #ECEEF1; --muted: #9AA3AD; --line: #2C3238;
+    --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12;
+    --char: #0B0D10; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111418; --card: #1A1E23; --ink: #ECEEF1; --muted: #9AA3AD; --line: #2C3238;
+  --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12;
+  --char: #0B0D10; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.45 Barlow, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+button { font: inherit; cursor: pointer; }
+.banner { background: var(--char); color: #C9CED4; font-size: 12px; text-align: center; padding: 6px 16px; }
+.banner b { color: #fff; background: #D6102D; padding: 1px 6px; border-radius: 4px; margin-right: 6px; font-size: 11px; letter-spacing: .03em; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; position: relative; }
+.topbar { background: #fff; border-bottom: 4px solid #D6102D; }
+.tb-in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #1E2227; }
+.mark { width: 30px; height: 30px; background: #D6102D; clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); flex: none; }
+.bn { font: 800 26px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: -.01em; }
+.bl { font: 600 13px/1 Barlow, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: #6B737D; padding-left: 10px; border-left: 1px solid #D5D9DF; }
+.concept { margin-left: auto; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #D6102D; border: 1.5px solid #D6102D; border-radius: 4px; padding: 3px 8px; }
+.hero { background: linear-gradient(112deg, #1E2227 0 64%, #D6102D 64% 66.5%, #2A2F35 66.5%); color: #fff; }
+.hero-in { max-width: 1100px; margin: 0 auto; padding: 30px 16px 74px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.eyebrow { color: #FF6B7E; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .12em; }
+.hero h1 { font: 800 44px/1.02 "Barlow Condensed", Barlow, sans-serif; margin: 6px 0 6px; letter-spacing: -.01em; }
+.hero p { margin: 0; color: #C9CED4; font-size: 16.5px; max-width: 520px; }
+.hero .seg { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); box-shadow: none; margin-left: auto; }
+.hero .seg button { color: #DADDE1; }
+.hero .seg button.on { background: #D6102D; color: #fff; }
+.stats { margin-top: -50px; position: relative; }
+.col-h h2, .stat .l { font-family: "Barlow Condensed", Barlow, sans-serif; font-weight: 700; letter-spacing: .01em; }
+.col-h h2 { font-size: 19px; }
+.stat .l { font-size: 19px; }
+.bad .col-h { border-top: 4px solid var(--red); } .ok .col-h { border-top: 4px solid var(--green); }
+.rule { border-left: 4px solid #D6102D; }
+.legal { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: #D6102D; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; flex: none; }
+h1 { font-size: 22px; margin: 0; line-height: 1.2; }
+.sub { color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; box-shadow: var(--shadow); }
+.seg button { border: 0; background: none; color: var(--muted); padding: 8px 16px; border-radius: 7px; font-weight: 600; }
+.seg button.on { background: var(--ink); color: var(--card); }
+.seg button { font-family: inherit; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.stat { background: var(--card); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 5px solid; }
+.stat.ok { border-top-color: var(--green); } .stat.bad { border-top-color: var(--red); }
+.stat .n { font-size: 40px; font-weight: 800; line-height: 1.1; }
+.stat.ok .n { color: var(--green); } .stat.bad .n { color: var(--red); }
+.stat { text-align: left; font: inherit; color: inherit; width: 100%; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.stat:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(16,24,40,.12); }
+.stat .go { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.stat.ok .go { color: var(--green); } .stat.bad .go { color: var(--red); }
+.col { scroll-margin-top: 12px; }
+.col.flash { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 4px #D6102D; } 100% { box-shadow: var(--shadow); } }
+.ok.col.flash { animation-name: flashg; }
+@keyframes flashg { 0% { box-shadow: 0 0 0 4px var(--green); } 100% { box-shadow: var(--shadow); } }
+.tag.r { background: var(--red-bg); color: var(--red); }
+.tag.b { background: #E8F0FD; color: #1F57C3; }
+.types { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.types button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font-weight: 600; font-size: 14px; display: inline-flex; gap: 7px; align-items: center; }
+.types button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.types .tc { background: var(--red-bg); color: var(--red); border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 800; }
+.types button.on .tc { background: #D6102D; color: #fff; }
+.kind { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
+.k-person { background: #EEF0F3; color: #3D4550; } .k-delivery { background: #E8F0FD; color: #1F57C3; } .k-routine { background: #F3EAFB; color: #6A2BA8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-person { background: #2C3238; color: #C9CED4; } :root:not([data-theme="light"]) .k-delivery, :root:not([data-theme="light"]) .tag.b { background: #1B2A44; color: #8FB4F5; } :root:not([data-theme="light"]) .k-routine { background: #2E2140; color: #C9A5F0; } }
+.note { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.ico { background: var(--bg); color: var(--ink); border: 1px solid var(--line); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; flex: none; vertical-align: -6px; margin-right: 7px; }
+.ico svg, .types svg, .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.types svg { width: 16px; height: 16px; }
+.btn.outline { background: var(--card); color: var(--red); border-color: currentColor; }
+.btn.outline:hover { background: var(--red-bg); }
+.chk { display: flex; gap: 8px; align-items: center; font-size: 13.5px; margin-top: 12px; }
+.tag + .tag { margin-left: 4px; }
+.stat .l { font-weight: 700; } .stat .s { color: var(--muted); font-size: 13px; }
+.rule { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+.rule b { color: var(--ink); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.col { background: var(--card); border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+.col-h { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.col-h h2 { font-size: 16px; margin: 0; }
+.count { font-weight: 800; border-radius: 99px; padding: 1px 9px; font-size: 13px; }
+.bad .count { background: var(--red-bg); color: var(--red); } .ok .count { background: var(--green-bg); color: var(--green); }
+.grp { padding: 8px 16px 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); }
+.item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.date { width: 46px; flex: none; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.15; }
+.date b { display: block; font-size: 17px; color: var(--ink); }
+.date.soon b { color: var(--red); }
+.main { flex: 1; min-width: 0; }
+.nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; margin-top: 3px; }
+.tag.g { background: var(--green-bg); color: var(--green); } .tag.a { background: var(--amber-bg); color: var(--amber); }
+.acts { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; max-width: 330px; }
+.more { flex-basis: 100%; display: flex; gap: 14px; justify-content: flex-end; margin-top: 2px; }
+.more .link { font-size: 12.5px; text-decoration: none; font-weight: 600; }
+.more .link:hover { color: var(--ink); text-decoration: underline; }
+.more .link.rm:hover { color: var(--red); }
+#list-bad .item { flex-wrap: wrap; }
+#list-bad .acts { width: 100%; max-width: none; padding-left: 58px; justify-content: flex-start; }
+#list-bad .more { flex-basis: auto; margin: 0 0 0 auto; align-self: center; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+.dt { white-space: normal; }
+.dt .ty { color: var(--ink); font-weight: 600; }
+.tb-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tb-l { flex-basis: 100%; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+.tb-n { background: #D6102D; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 11.5px; margin-left: 6px; }
+.clist { margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.crow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.crow:first-child { border-top: 0; }
+.crow .cn { flex: 1; min-width: 0; } .crow .cn b { display: block; } .crow .cn span { color: var(--muted); font-size: 12.5px; }
+.col-h .add { margin-left: auto; font-size: 12.5px; padding: 4px 10px; }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 11px; font-weight: 600; font-size: 13px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.btn:hover { border-color: var(--muted); }
+.btn.red { background: #D6102D; border-color: #D6102D; color: #fff; }
+.btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+.link { border: 0; background: none; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 0; }
+.empty { padding: 26px 16px; text-align: center; color: var(--muted); }
+.foot { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.modal-bg { position: fixed; inset: 0; background: rgba(10,12,15,.55); display: grid; place-items: center; padding: 16px; z-index: 10; }
+.modal { background: var(--card); color: var(--ink); border-radius: 14px; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; padding: 20px; }
+.modal h3 { margin: 0 0 4px; font-size: 18px; }
+.modal pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 12px 0; }
+.choices { display: grid; gap: 10px; margin: 16px 0 6px; }
+.choice { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px 14px; }
+.choice b { display: block; font-size: 15px; }
+.choice span { color: var(--muted); font-size: 13px; }
+.choice:hover { border-color: var(--green); }
+.mrow { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+label.f { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+label.f textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 400; font-size: 13.5px; line-height: 1.5; min-height: 150px; resize: vertical; }
+.tagbtn { border: 0; cursor: pointer; font-family: inherit; }
+.tagbtn:hover { text-decoration: underline; }
+.mail { border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.mail .hd { background: var(--bg); padding: 10px 12px; font-size: 13px; line-height: 1.6; border-bottom: 1px solid var(--line); }
+.mail .hd b { display: inline-block; min-width: 62px; color: var(--muted); font-weight: 600; }
+.mail .hd .cc { background: var(--green-bg); color: var(--green); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.mail pre { border: 0; margin: 0; border-radius: 0; background: var(--card); }
+.log { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; margin: 14px 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.log dt { color: var(--muted); font-weight: 600; } .log dd { margin: 0; }
+label.f input, label.f select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--char); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; max-width: calc(100% - 32px); }
+@media (max-width: 760px) {
+  .hero { background: linear-gradient(112deg, #1E2227 0 80%, #D6102D 80% 83%, #2A2F35 83%); }
+  .hero h1 { font-size: 36px; }
+  .hero .seg { margin-left: 0; }
+  .bl { display: none; }
+  .cols { grid-template-columns: 1fr; }
+  .stat .n { font-size: 32px; }
+  .item { flex-wrap: wrap; }
+  .acts { width: 100%; max-width: none; padding-left: 58px; justify-content: flex-start; }
+  .more { justify-content: flex-start; }
+  .seg button { padding: 8px 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
+<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Reds10</span><span class="bl">Logistics</span></div><span class="concept">Unofficial concept</span></div></div>
+<section class="hero"><div class="hero-in">
+  <div><div class="eyebrow">HMS Collingwood accommodation (fictional) · <span id="today"></span></div><h1>Guardroom bookings</h1><p>Every operative, every delivery and every routine order booked in before it reaches the gate.</p></div>
+  <div class="seg" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
+</div></section>
+<div class="wrap">
+  <div class="stats">
+    <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Booked in</div><div class="s">Confirmed by CC’d email or call</div><div class="go">View list ↓</div></button>
+    <button class="stat bad" data-go="sec-bad"><div class="n" id="n-bad">0</div><div class="l">Not booked in – chase</div><div class="s" id="s-bad"></div><div class="go">View list ↓</div></button>
+  </div>
+  <div class="toolbar" id="toolbar">
+    <div class="tb-grp"><span class="tb-l">Add</span><button class="btn" data-act="add" data-kind="delivery">+ Delivery</button><button class="btn" data-act="add" data-kind="person">+ Personnel</button><button class="btn" data-act="add" data-kind="routine">+ Reds10 order</button></div>
+  </div>
+  <div class="rule"><b>Book at least 24 hours in advance</b> – with Reds10 CC’d or a call to confirm.</div>
+  <div class="types" id="types"></div>
+  <div class="cols">
+    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
+    <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
+  </div>
+  <div class="foot"><span></span><button class="link" data-act="reset">Reset demo data</button></div>
+  <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by Reds10 or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
+</div>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* ---------- dates ---------- */
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const TODAY = iso(new Date());
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = s => { const d = parse(s); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const monday = s => { const d = parse(s); const k = (d.getDay() + 6) % 7; return addDays(s, -k); };
+const workday = n => { let s = TODAY, c = 0; for (;;) { const w = parse(s).getDay(); if (w && w < 6) { if (c === n) return s; c++; } s = addDays(s, 1); } };
+const hoursTo = (date, time) => { const [h, m] = String(time || '07:30').split(':').map(Number); const t = parse(date); t.setHours(h || 0, m || 0, 0, 0); return (t - new Date()) / 36e5; };
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- demo data (fictional) ---------- */
+const COMPANIES = [
+  { id: 'AP', name: 'Apteriors', contact: 'Sam Carter', phone: '07700 900101', email: 's.carter@apteriors.example' },
+  { id: 'SF', name: 'Solent Floorcraft', contact: 'Karen Whitlock', phone: '07700 900102', email: 'karen@solentfloorcraft.example' },
+  { id: 'BE', name: 'Brightline Electrical', contact: 'Dev Patel', phone: '07700 900103', email: 'dev@brightline.example' },
+  { id: 'MM', name: 'Meridian Mechanical', contact: 'Priya Natarajan', phone: '07700 900104', email: 'priya@meridianmech.example' },
+  { id: 'HO', name: 'Haven Office Interiors', contact: 'Tom Ellery', phone: '07700 900105', email: 'tom@havenoffice.example' },
+  { id: 'CD', name: 'Coastline Decorators', contact: 'Gary Fenwick', phone: '07700 900106', email: 'gary@coastlinedec.example' },
+  { id: 'PC', name: 'Portsdown Civils', contact: 'Lee Barratt', phone: '07700 900107', email: 'l.barratt@portsdowncivils.example' },
+  { id: 'VC', name: 'Vertex Ceilings', contact: 'Chloe Barnes', phone: '07700 900108', email: 'c.barnes@vertexceilings.example' },
+  { id: 'GW', name: 'GreenCycle Waste', contact: 'Bookings desk', phone: '07700 900201', email: 'bookings@greencycle.example', supplier: true },
+  { id: 'WS', name: 'Harbour Welfare Supplies', contact: 'Orders team', phone: '07700 900202', email: 'orders@harbourwelfare.example', supplier: true },
+];
+const SVG = {person: '<path d="M7 9a5 5 0 0 1 10 0"/><path d="M5 9h14"/><path d="M12 4v2"/><path d="M8 11.5a4 4 0 0 0 8 0"/><path d="M4 21a8 8 0 0 1 16 0"/>', delivery: '<path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', routine: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', check: '<path d="M5 12l5 5 9-10"/>', phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
+const KINDS = { person: { label: 'Personnel' }, delivery: { label: 'Delivery' }, routine: { label: 'Reds10 order' } };
+const GUARDROOM = 'guardroom-bookings@site.example';
+const REDS10_CC = 'logistics@reds10-demo.example';
+const REDS10_STAFF = 'Alex Reid';
+function ccEmail(x, on) {
+  const c = co(x.co), person = x.kind === 'person';
+  return { from: `${c.contact} <${c.email}>`, to: `Guardroom bookings <${GUARDROOM}>`, cc: `Reds10 Logistics <${REDS10_CC}>`, at: `${fmt(on)} 14:12`,
+    subject: `${person ? 'Personnel access' : 'Delivery booking'} – ${c.name} – ${fmt(x.date)}`,
+    body: `Hi guardroom,\n\nPlease book in the following for the HMS Collingwood accommodation project (Reds10):\n\n${person ? `Operative: ${x.name}\nTrade: ${x.detail}\nCompany: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}` : `Delivery: ${x.name}\nVehicle: ${x.detail}\nSupplier/company: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}`}\n\nReds10 copied in as required.\n\nThanks,\n${c.contact}\n${c.name}\n${c.phone}` };
+}
+function ourEmail(x, on) {
+  const c = co(x.co);
+  return { from: `Reds10 Logistics <${REDS10_CC}>`, to: `Guardroom bookings <${GUARDROOM}>`, cc: '', at: `${fmt(on)} 09:05`,
+    subject: `Vehicle booking – ${x.name} – ${fmt(x.date)}`,
+    body: `To: Guardroom bookings (${GUARDROOM})\n\nPlease book the following vehicle for the HMS Collingwood accommodation project – ordered by Reds10:\n\n${x.name}\nSupplier: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}\nVehicle: ${x.detail}\n\nThanks,\nReds10 Logistics` };
+}
+const co = id => COMPANIES.find(c => c.id === id) || { name: id, contact: '', phone: '', email: '' };
+function seed() {
+  // [kind, name, detail, company, working-day offset, time, booked: 'cc' | 'call' | '']
+  const rows = [
+    ['p', 'Adam Novak', 'Groundworker', 'PC', 0, '07:30', ''],
+    ['d', 'Drainage pipes', 'Rigid 18t · reg TBC', 'PC', 0, '10:00', ''],
+    ['p', 'Ryan Hughes', 'Groundworker', 'PC', 0, '07:30', 'cc'],
+    ['d', 'Partition panels', 'Rigid 18t · GN70 PFS', 'AP', 1, '08:30', 'cc'],
+    ['p', 'Tomasz Nowak', 'Dryliner', 'AP', 1, '07:30', ''],
+    ['p', 'Callum Reid', 'Dryliner', 'AP', 1, '07:30', ''],
+    ['p', 'Mark Ellis', 'Dryliner', 'AP', 1, '07:30', 'cc'],
+    ['d', 'Air handling units', 'Rigid 26t HIAB · WX21 MMS', 'MM', 2, '09:00', 'call'],
+    ['p', 'Andrew Kemp', 'Pipefitter', 'MM', 2, '07:30', 'call'],
+    ['d', 'Carpet tiles', 'Rigid 18t · NF70 KRT', 'SF', 2, '08:45', ''],
+    ['p', 'Jordan Hayes', 'Electrician', 'BE', 3, '07:30', ''],
+    ['p', 'Mohammed Akhtar', 'Electrician', 'BE', 3, '07:30', 'cc'],
+    ['p', 'Connor Blake', 'Electrician’s mate', 'BE', 3, '07:30', ''],
+    ['p', 'Jake Morrow', 'Furniture installer', 'HO', 4, '07:30', 'cc'],
+    ['p', 'Dylan Shaw', 'Furniture installer', 'HO', 4, '07:30', 'cc'],
+    ['d', 'Bedroom furniture', 'Articulated 16.5m · reg TBC', 'HO', 4, '07:00', ''],
+    ['p', 'Freya Collins', 'Ceiling fixer', 'VC', 5, '07:30', 'cc'],
+    ['p', 'Harry Bishop', 'Ceiling fixer', 'VC', 5, '07:30', 'cc'],
+    ['p', 'Nathan Price', 'Ceiling fixer', 'VC', 5, '07:30', ''],
+    ['d', 'Ceiling grid', 'Rigid 7.5t · YK19 VTX', 'VC', 5, '14:00', ''],
+    ['p', 'Gemma Platt', 'Decorator', 'CD', 6, '07:30', 'call'],
+    ['p', 'Shane Doyle', 'Decorator', 'CD', 6, '07:30', 'call'],
+    ['p', 'Imran Shah', 'Floor layer', 'SF', 7, '07:30', ''],
+    ['p', 'Luke Adeyemi', 'Floor layer', 'SF', 7, '07:30', ''],
+    ['d', 'Vinyl flooring', 'Van 3.5t · reg TBC', 'SF', 8, '09:30', ''],
+    ['p', 'Owen Marsh', 'Electrician', 'BE', 9, '07:30', 'cc'],
+    ['d', 'Cable drums', 'Rigid 7.5t · BL22 ECT', 'BE', 10, '10:30', 'cc'],
+    ['p', 'Stuart Lowe', 'Ductwork fitter', 'MM', 11, '07:30', ''],
+    ['p', 'Ben Archer', 'Ductwork fitter', 'MM', 11, '07:30', ''],
+    ['d', 'Ductwork', 'Rigid 18t · reg TBC', 'MM', 12, '08:00', ''],
+    ['p', 'Kieran Doyle', 'Dryliner', 'AP', 13, '07:30', ''],
+    ['d', 'Plasterboard', 'Rigid 26t HIAB · reg TBC', 'AP', 14, '08:00', ''],
+    ['p', 'Ella Thompson', 'Decorator', 'CD', 15, '07:30', ''],
+    ['p', 'Sophie Grant', 'Furniture installer', 'HO', 16, '07:30', ''],
+    ['d', 'Wardrobes', 'Rigid 18t · reg TBC', 'HO', 17, '09:00', ''],
+    ['p', 'Paul Fisher', 'Groundworker', 'PC', 18, '07:30', ''],
+    ['d', 'Kerbs and paving', 'Tipper 26t · reg TBC', 'PC', 19, '08:30', ''],
+  ];
+  const proofFor = (t, coId, i) => {
+    const on = addDays(TODAY, -(1 + (i % 3))), c = co(coId), x = { kind: rows[i][0] === 'p' ? 'person' : 'delivery', name: rows[i][1], detail: rows[i][2], co: coId, date: workday(rows[i][4]), time: rows[i][5] };
+    return t === 'cc' ? { how: 'CC email', on, email: ccEmail(x, on) }
+      : { how: 'Phone call', on, call: { spokeTo: c.contact, phone: c.phone, takenBy: REDS10_STAFF, at: '11:20', notes: 'Confirmed booked with the guardroom by phone.' } };
+  };
+  const items = rows.map((r, i) => ({
+    id: 'I' + (i + 1), kind: r[0] === 'p' ? 'person' : 'delivery', name: r[1], detail: r[2], co: r[3], date: workday(r[4]), time: r[5],
+    booked: r[6] ? proofFor(r[6], r[3], i) : null,
+    chased: !r[6] && i % 5 === 0 ? addDays(TODAY, -1) : null,
+  }));
+  // Reds10's own routine orders: weekly skip exchange (Tue), fortnightly welfare supplies (Thu), one-off skip collection
+  const nextDow = (dow, from) => { let s = from; while (parse(s).getDay() !== dow) s = addDays(s, 1); return s; };
+  let n = items.length;
+  for (let w = 0; w < 4; w++) {
+    const tue = addDays(nextDow(2, TODAY), 7 * w);
+    items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip exchange – 8yd mixed waste', detail: 'Skip lorry · reg given on the day', co: 'GW', date: tue, time: '07:45', booked: null, chased: null });
+    if (w === 0) { const it = items[items.length - 1]; it.booked = { how: 'Booked by us', on: addDays(TODAY, -2), email: ourEmail(it, addDays(TODAY, -2)) }; }
+  }
+  for (let w = 0; w < 4; w += 2) {
+    const thu = addDays(nextDow(4, addDays(TODAY, 1)), 7 * w);
+    items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
+  }
+  items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
+  return { v: 3, seeded: TODAY, items };
+}
+const KEY = 'reds10-guardroom-simple';
+let S = null, range = 7, type = 'all';
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || S.v !== 3 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; } catch (e) { range = 7; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
+
+/* ---------- render ---------- */
+function itemRow(x) {
+  const d = parse(x.date), days = diff(TODAY, x.date), c = co(x.co);
+  const when = days === 0 ? 'Today' : days === 1 ? 'Tmrw' : DAYS[d.getDay()];
+  const k = KINDS[x.kind] || KINDS.delivery, routine = x.kind === 'routine';
+  const howTag = { 'CC email': '✉ CC’d', 'Phone call': '☎ Called', 'Booked by us': '✓ Booked by Reds10' };
+  const tag = x.booked
+    ? `<button class="tag g tagbtn" data-act="proof" data-id="${x.id}">${howTag[x.booked.how] || '✓'} ${esc(fmt(x.booked.on))}${x.booked.call && x.booked.call.spokeTo ? ' · spoke to ' + esc(x.booked.call.spokeTo) : ''} – view</button>`
+    : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (routine ? '<span class="tag b">Reds10 to book</span>' : '') + (x.chased ? (x.chaseId ? `<button class="tag a tagbtn" data-act="viewchase" data-id="${x.chaseId}">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))} – view email</button>` : `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>`) : '');
+  const acts = x.booked
+    ? `<button class="btn" data-act="proof" data-id="${x.id}">${x.booked.call ? svg('phone') + 'View call' : svg('mail') + 'View email'}</button>`
+    : routine
+      ? `<button class="btn red" data-act="bookus" data-id="${x.id}">${svg('mail')}Book with guardroom</button>`
+      : `<button class="btn outline" data-act="chase" data-id="${x.id}">${svg('mail')}Send chase</button><button class="btn green" data-act="book" data-id="${x.id}">${svg('check')}Mark as booked</button>`;
+  const icon = `<span class="ico" title="${k.label}">${svg(x.kind)}</span>`;
+  return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
+    <div class="main"><div class="nm">${icon}${esc(x.name)}</div><div class="dt"><span class="ty">${k.label}</span> · ${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
+    <div class="acts">${acts}<span class="more"><button class="link rm" data-act="remove" data-id="${x.id}">Remove</button></span></div></div>`;
+}
+function grouped(list) {
+  let out = '', last = '';
+  list.forEach(x => {
+    let key, label;
+    if (range === 7) { key = x.date; const n = diff(TODAY, x.date); label = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmt(x.date); }
+    else { key = monday(x.date); const w = diff(monday(TODAY), key) / 7; label = w === 0 ? 'This week' : w === 1 ? 'Next week' : 'Week of ' + fmt(key); }
+    if (key !== last) { out += `<div class="grp">${label}</div>`; last = key; }
+    out += itemRow(x);
+  });
+  return out;
+}
+function render() {
+  const end = addDays(TODAY, range);
+  const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
+  const chip = (key, label) => { const n = window_.filter(x => (key === 'all' || x.kind === key) && !x.booked).length; return `<button class="${type === key ? 'on' : ''}" data-type="${key}">${label}${n ? `<span class="tc">${n}</span>` : ''}</button>`; };
+  document.getElementById('types').innerHTML = chip('all', 'All') + chip('person', svg('person') + 'Personnel') + chip('delivery', svg('delivery') + 'Deliveries') + chip('routine', svg('routine') + 'Reds10 orders');
+  const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
+  const bad = inRange.filter(x => !x.booked), ok = inRange.filter(x => x.booked);
+  document.getElementById('today').textContent = fmt(TODAY);
+  document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('on', +b.dataset.range === range));
+  document.getElementById('n-ok').textContent = ok.length;
+  document.getElementById('n-bad').textContent = bad.length;
+  document.getElementById('c-ok').textContent = ok.length;
+  document.getElementById('c-bad').textContent = bad.length;
+  const urgent = bad.filter(x => hoursTo(x.date, x.time) < 24).length;
+  document.getElementById('s-bad').textContent = urgent ? `${urgent} arriving in under 24 hours` : 'No CC or call received yet';
+  document.getElementById('list-bad').innerHTML = grouped(bad) || '<div class="empty">✓ Everyone and everything is booked in.</div>';
+  document.getElementById('list-ok').innerHTML = grouped(ok) || '<div class="empty">Nothing confirmed yet.</div>';
+}
+
+/* ---------- modals ---------- */
+const modal = html => { document.getElementById('modal').innerHTML = `<div class="modal-bg" data-act="close"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; };
+const close = () => { document.getElementById('modal').innerHTML = ''; };
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const find = id => S.items.find(x => x.id === id);
+const openFor = coId => S.items.filter(i => i.co === coId && i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
+
+function draft(coId) {
+  const c = co(coId), list = openFor(coId);
+  const ppl = list.filter(i => i.kind === 'person'), dls = list.filter(i => i.kind === 'delivery');
+  const sec = (title, arr) => arr.length ? `${title}\n${arr.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\n` : '';
+  const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${sec('OPERATIVES – personnel access:', ppl)}${sec('DELIVERIES – vehicle bookings:', dls)}${ppl.length && dls.length ? 'Operatives and delivery vehicles are separate guardroom bookings – please make and CC each one.\n\n' : ''}Please book them in now – bookings must be made at least 24 hours before arrival – and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
+  const subject = `Guardroom booking needed – ${c.name} – ${list.length} item${list.length === 1 ? '' : 's'} not booked in`;
+  return { c, list, ppl, dls, body, subject };
+}
+function chase(id) {
+  const x = find(id), { c, list, ppl, dls, body, subject } = draft(x.co);
+  const mailto = `mailto:${encodeURIComponent(c.email)}?cc=${encodeURIComponent(REDS10_CC)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">${ppl.length} operative${ppl.length === 1 ? '' : 's'} · ${dls.length} deliver${dls.length === 1 ? 'y' : 'ies'} – listed separately so each gets its own booking. Or call ${esc(c.contact)} on ${esc(c.phone)}.</div>
+    <form id="chasef" data-id="${id}"><div class="mail"><div class="hd"><div><b>To</b> ${esc(c.contact)} &lt;${esc(c.email)}&gt;</div><div><b>CC</b> Reds10 Logistics &lt;${esc(REDS10_CC)}&gt;</div><div><b>Subject</b> ${esc(subject)}</div></div>
+    <label class="f" style="margin:0"><textarea name="body" aria-label="Email text" style="border:0;border-radius:0;margin:0;min-height:260px;background:var(--card)">${esc(body)}</textarea></label></div>
+    <div class="note"><b>Demo mode:</b> “Send chase” is simulated – nothing leaves this page. In a live version it would send from the Reds10 logistics mailbox.</div>
+    <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><a class="btn" href="${mailto}" data-act="mailapp">Open in my email app</a><button class="btn red">${svg('mail')}Send chase</button></div></form>`);
+  document.querySelector('.modal').dataset.subject = subject;
+}
+function recordChase(coId, subject, body) {
+  const c = co(coId), list = openFor(coId), now = new Date();
+  S.chases = S.chases || [];
+  const rec = { id: 'C' + Date.now() + coId, co: coId, to: `${c.contact} <${c.email}>`, subject, body, at: `${fmt(TODAY)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, count: list.length };
+  S.chases.push(rec);
+  list.forEach(i => { i.chased = TODAY; i.chaseId = rec.id; });
+}
+const chaseCos = () => [...new Set(S.items.filter(i => i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).map(i => i.co))];
+const openOrders = () => S.items.filter(i => i.kind === 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
+function chaseAll() {
+  const cos = chaseCos();
+  if (!cos.length) return modal(`<h3>Chase emails</h3><div class="empty">✓ Nothing to chase – everyone is booked in.</div><div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
+  const rows = cos.map(id => { const d = draft(id); return `<div class="crow"><div class="cn"><b>${esc(d.c.name)}</b><span>${[d.ppl.length ? `${d.ppl.length} operative${d.ppl.length === 1 ? '' : 's'}` : '', d.dls.length ? `${d.dls.length} deliver${d.dls.length === 1 ? 'y' : 'ies'}` : ''].filter(Boolean).join(' · ')} · to ${esc(d.c.contact)}</span></div><button class="btn" data-act="chase" data-id="${d.list[0].id}">Review</button></div>`; }).join('');
+  modal(`<h3>Send chase emails</h3><div class="sub">Subcontractors with operatives or deliveries not booked in over the next 4 weeks. One email each, with people and vehicles listed separately.</div>
+    <div class="clist">${rows}</div>
+    <div class="note"><b>Demo mode:</b> sending is simulated – nothing leaves this page.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="sendall">${svg('mail')}Send all ${cos.length}</button></div>`);
+}
+function bookAll() {
+  const list = openOrders();
+  const rows = list.map(x => `<div class="crow"><div class="cn"><b>${esc(x.name)}</b><span>${esc(co(x.co).name)} · ${esc(fmt(x.date))} ${esc(x.time)}</span></div><button class="btn" data-act="bookus" data-id="${x.id}">Review</button></div>`).join('');
+  modal(`<h3>Book Reds10 orders</h3><div class="sub">Skips and supplies Reds10 ordered – we book these with the guardroom ourselves.</div>
+    ${list.length ? `<div class="clist">${rows}</div>` : '<div class="empty">✓ All Reds10 orders are booked.</div>'}
+    <div class="note"><b>Demo mode:</b> sending is simulated – nothing leaves this page.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button>${list.length ? `<button class="btn red" data-act="bookallgo">${svg('mail')}Send all ${list.length} to guardroom</button>` : ''}</div>`);
+}
+function viewChase(id) {
+  const m = (S.chases || []).find(k => k.id === id); if (!m) return;
+  modal(`<h3>Chase sent</h3><div class="sub">${esc(m.at)} · ${m.count} item${m.count === 1 ? '' : 's'} chased · simulated in demo</div>
+    <div class="mail"><div class="hd"><div><b>From</b> Reds10 Logistics &lt;${esc(REDS10_CC)}&gt;</div><div><b>To</b> ${esc(m.to)}</div><div><b>Subject</b> ${esc(m.subject)}</div></div><pre>${esc(m.body)}</pre></div>
+    <div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
+}
+function book(id) {
+  const x = find(id), c = co(x.co);
+  modal(`<h3>Booked in: ${esc(x.name)}</h3><div class="sub">${esc(c.name)} · ${esc(fmt(x.date))}. How did they confirm it?</div>
+    <div class="choices"><button class="choice" data-act="ccform" data-id="${id}"><b>✉ CC’d booking email</b><span>We were copied in on the guardroom booking email – attach it</span></button>
+    <button class="choice" data-act="callform" data-id="${id}"><b>☎ Phone call</b><span>They called to confirm – log who you spoke to</span></button></div>
+    <div class="note">This confirms <b>only this ${x.kind === 'person' ? 'operative' : 'delivery'}</b>. ${esc(c.name)}’s other ${x.kind === 'person' ? 'operatives and deliveries' : 'deliveries and operatives'} stay as they are until each one has its own CC or call.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button></div>`);
+}
+function ccForm(id) {
+  const x = find(id), c = co(x.co), m = ccEmail(x, TODAY);
+  modal(`<h3>Attach CC’d email</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))}</div><form id="ccf" data-id="${id}">
+    <label class="f">From<input name="from" required value="${esc(m.from)}"></label>
+    <label class="f">Subject<input name="subject" required value="${esc(m.subject)}"></label>
+    <label class="f">Received<input name="at" value="${esc(m.at)}"></label>
+    <label class="f">Email text (paste the CC’d email)<textarea name="body" required>${esc(m.body)}</textarea></label>
+    <div class="note">Demo – pre-filled with a made-up example. Don’t paste real emails or ID documents into this prototype.</div>
+    <div class="mrow"><button type="button" class="btn" data-act="book" data-id="${id}">Back</button><button class="btn green">✓ Save as booked</button></div></form>`);
+}
+function callForm(id) {
+  const x = find(id), c = co(x.co), now = new Date();
+  let me = REDS10_STAFF; try { me = localStorage.getItem(KEY + '-me') || me; } catch (e) { /* ignore */ }
+  modal(`<h3>Log phone call</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))}</div><form id="callf" data-id="${id}">
+    <label class="f">Who did you speak to? (${esc(c.name)})<input name="spokeTo" required value="${esc(c.contact)}" placeholder="Name of the person who called"></label>
+    <label class="f">Their phone number<input name="phone" value="${esc(c.phone)}"></label>
+    <label class="f">Call taken by (Reds10)<input name="takenBy" required value="${esc(me)}"></label>
+    <label class="f">Time of call<input type="time" name="at" value="${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}"></label>
+    <label class="f">Notes<input name="notes" placeholder="e.g. Booked with guardroom this morning, ref given"></label>
+    <div class="mrow"><button type="button" class="btn" data-act="book" data-id="${id}">Back</button><button class="btn green">✓ Save as booked</button></div></form>`);
+}
+function proof(id) {
+  const x = find(id), c = co(x.co), b = x.booked;
+  let inner;
+  if (b.call) {
+    inner = `<dl class="log"><dt>Spoke to</dt><dd><b>${esc(b.call.spokeTo)}</b> (${esc(c.name)})</dd><dt>Phone</dt><dd>${esc(b.call.phone || '–')}</dd><dt>Taken by</dt><dd>${esc(b.call.takenBy)} (Reds10)</dd><dt>When</dt><dd>${esc(fmt(b.on))}${b.call.at ? ' at ' + esc(b.call.at) : ''}</dd><dt>Notes</dt><dd>${esc(b.call.notes || '–')}</dd></dl>`;
+  } else {
+    const m = b.email || (x.kind === 'routine' ? ourEmail(x, b.on) : null);
+    inner = m ? `<div class="mail"><div class="hd"><div><b>From</b> ${esc(m.from)}</div><div><b>To</b> ${esc(m.to)}</div>${m.cc ? `<div><b>CC</b> <span class="cc">${esc(m.cc)}</span></div>` : ''}<div><b>Date</b> ${esc(m.at)}</div><div><b>Subject</b> ${esc(m.subject)}</div></div><pre>${esc(m.body)}</pre></div>`
+      : '<div class="note">No email was attached when this was marked as booked.</div>';
+  }
+  const title = b.call ? '☎ Phone call confirmation' : b.how === 'Booked by us' ? '✉ Our guardroom booking' : '✉ CC’d booking email';
+  modal(`<h3>${title}</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · arriving ${esc(fmt(x.date))} ${esc(x.time)}</div>${inner}
+    <div class="sub">Demo – fictional data.</div>
+    <div class="mrow"><button class="btn" data-act="undo" data-id="${id}">Undo booking</button><button class="btn" data-act="close">Close</button></div>`);
+}
+function bookUs(id) {
+  const x = find(id), c = co(x.co);
+  const body = `To: Guardroom bookings (${GUARDROOM})\n\nPlease book the following vehicle for the HMS Collingwood accommodation project – ordered by Reds10:\n\n${x.name}\nSupplier: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}\nVehicle: ${x.detail}\n\nThanks,\nReds10 Logistics`;
+  modal(`<h3>Book with the guardroom</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))} ${esc(x.time)}</div>
+    <pre>${esc(body)}</pre><div class="sub">Reds10 ordered this, so Reds10 books it. Demo – no email is actually sent.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn green" data-act="confirm" data-how="Booked by us" data-id="${id}">✓ Mark as booked</button></div>`);
+  document.querySelector('.modal').dataset.body = body;
+}
+function addForm(pre = {}) {
+  const kind = pre.kind || 'delivery', sel = (a, b) => a === b ? ' selected' : '';
+  const title = pre.kind && !pre.co ? `Add ${pre.kind === 'routine' ? 'Reds10 order' : pre.kind === 'person' ? 'personnel' : 'delivery'}` : pre.co ? `Add ${kind === 'routine' ? 'order' : kind === 'person' ? 'operative' : 'delivery'} – ${esc(co(pre.co).name)}` : 'Add booking';
+  modal(`<h3>${title}</h3><form id="add">
+    <label class="f">Type<select name="kind"><option value="delivery"${sel(kind, 'delivery')}>Delivery (subcontractor books)</option><option value="person"${sel(kind, 'person')}>Personnel (subcontractor books)</option><option value="routine"${sel(kind, 'routine')}>Reds10 routine order (we book)</option></select></label>
+    <label class="f">Name or delivery<input name="name" required placeholder="e.g. Jo Smith or Plasterboard"></label>
+    <label class="f">Trade or vehicle<input name="detail" placeholder="e.g. Dryliner or Rigid 18t · reg"></label>
+    <label class="f">Subcontractor / supplier<select name="co">${COMPANIES.map(c => `<option value="${c.id}"${sel(c.id, pre.co)}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="f">Date<input type="date" name="date" required value="${pre.date || addDays(TODAY, 1)}"></label>
+    <label class="f">Time<input type="time" name="time" value="${pre.kind === 'person' || !pre.kind ? '07:30' : '09:00'}"></label>
+    <label class="chk"><input type="checkbox" name="weekly" value="1"> Repeats weekly (adds the next 4 weeks)</label>
+    <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">Add</button></div></form>`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { const sec = document.getElementById(g.dataset.go); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash'); return; }
+  const ty = e.target.closest('[data-type]');
+  if (ty) { type = ty.dataset.type; render(); return; }
+  const r = e.target.closest('[data-range]');
+  if (r) { range = +r.dataset.range; save(); render(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === 'close') { if (el.classList.contains('modal-bg') && e.target !== el) return; close(); return; }
+  if (a === 'chase') return chase(id);
+  if (a === 'book') return book(id);
+  if (a === 'bookus') return bookUs(id);
+  if (a === 'ccform') return ccForm(id);
+  if (a === 'callform') return callForm(id);
+  if (a === 'proof') return proof(id);
+  if (a === 'viewchase') return viewChase(id);
+  if (a === 'mailapp') return;
+  if (a === 'add') return addForm(el.dataset.kind ? { kind: el.dataset.kind } : {});
+  if (a === 'chaseall') return chaseAll();
+  if (a === 'bookall') return bookAll();
+  if (a === 'sendall') { const cos = chaseCos(); cos.forEach(id => { const d = draft(id); recordChase(id, d.subject, d.body); }); save(); close(); render(); toast(`${cos.length} chase emails sent – simulated, demo mode`); return; }
+  if (a === 'bookallgo') { const list = openOrders(); list.forEach(x => { x.booked = { how: 'Booked by us', on: TODAY, email: ourEmail(x, TODAY) }; }); save(); close(); render(); toast(`${list.length} Reds10 orders booked with the guardroom – simulated`); return; }
+  if (a === 'addfor') { const x = find(id); return addForm({ kind: x.kind === 'routine' ? 'routine' : 'delivery', co: x.co, date: x.date }); }
+  if (a === 'remove') {
+    const x = find(id), c = co(x.co), what = x.kind === 'person' ? 'operative' : x.kind === 'routine' ? 'order' : 'delivery';
+    if (el.dataset.sure) { S.items = S.items.filter(i => i.id !== id); save(); close(); render(); toast(`${x.name} removed`); return; }
+    return modal(`<h3>Remove this ${what}?</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))} ${esc(x.time)}</div>
+      <div class="note">Use this if the ${what} is cancelled or was added by mistake. It comes off both lists.</div>
+      <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="remove" data-sure="1" data-id="${id}">Remove</button></div>`);
+  }
+  if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
+  if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
+  if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by Reds10' }[el.dataset.how]})`); return; }
+  if (a === 'undo') { const x = find(id); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “not booked in”`); return; }
+  if (a === 'reset') {
+    if (el.dataset.sure) { S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
+    modal(`<h3>Reset demo data?</h3><div class="sub">Your changes will be lost.</div><div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="reset" data-sure="1">Reset</button></div>`);
+  }
+});
+document.addEventListener('submit', e => {
+  const fm = e.target;
+  if (fm.id === 'ccf' || fm.id === 'callf') {
+    e.preventDefault();
+    const x = find(fm.dataset.id), f = new FormData(fm), g = k => String(f.get(k) || '').trim();
+    if (fm.id === 'ccf') x.booked = { how: 'CC email', on: TODAY, email: { from: g('from'), to: `Guardroom bookings <${GUARDROOM}>`, cc: `Reds10 Logistics <${REDS10_CC}>`, at: g('at') || fmt(TODAY), subject: g('subject'), body: g('body') } };
+    else { x.booked = { how: 'Phone call', on: TODAY, call: { spokeTo: g('spokeTo'), phone: g('phone'), takenBy: g('takenBy'), at: g('at'), notes: g('notes') } }; try { localStorage.setItem(KEY + '-me', g('takenBy')); } catch (err) { /* ignore */ } }
+    save(); close(); render(); toast(fm.id === 'ccf' ? `${x.name} booked in – email attached` : `${x.name} booked in – spoke to ${g('spokeTo')}`);
+    return;
+  }
+  if (fm.id === 'chasef') {
+    e.preventDefault();
+    const x = find(fm.dataset.id), c = co(x.co);
+    recordChase(x.co, document.querySelector('.modal').dataset.subject, String(new FormData(fm).get('body') || ''));
+    save(); close(); render(); toast(`Chase sent to ${c.contact} (${c.name}) – simulated, demo mode`);
+    return;
+  }
+  if (fm.id !== 'add') return;
+  e.preventDefault();
+  const f = new FormData(e.target), kind = f.get('kind');
+  const reps = f.get('weekly') ? 4 : 1;
+  for (let w = 0; w < reps; w++) S.items.push({ id: 'I' + Date.now() + '-' + w, kind, name: f.get('name').trim(), detail: f.get('detail').trim() || (kind === 'person' ? 'Operative' : 'Vehicle'), co: f.get('co'), date: addDays(f.get('date'), 7 * w), time: f.get('time') || '07:30', booked: null, chased: null });
+  save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “not booked in”` : 'Added to “not booked in”');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+render();
+</script>
+</body>
+</html>
