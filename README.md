@@ -2,7 +2,7 @@
 
 An unofficial concept prototype of a site operations tool for site logistics. It is **not** an official Reds10 or MOD system.
 
-- **Overview** – today on site: who's signed in, deliveries and personnel due at the gate, what needs attention, how many automation actions are waiting, the week ahead and the gate record.
+- **Overview** – a project stage bar (generic stages with made-up dates), then today on site: who's signed in, deliveries and personnel due at the gate, what needs attention, how many automation actions are waiting, the week ahead and the gate record.
 - **Workforce** – people scan a QR code at the gate to sign in and out (details are remembered on their phone after the first visit). Live headcount, fire roll call, attendance, directory, inductions, competency records, forecasting and trends. To give it something to show, it includes made-up people and sign-in history since the project began – clearly labelled as simulated, generated in the browser (never written to the Google Sheet) and can be hidden.
 - **Deliveries & access** – track that personnel and deliveries are booked with the guardroom 24 hours ahead.
 - **Delivery log** – outcomes at the gate and any charges since the project began.
